@@ -300,3 +300,11 @@ details.gcard[open] summary{margin-bottom:10px}
 .tchip.run{border-color:var(--green);color:var(--green)}
 .mob-only{display:none}
 @media(max-width:700px){.mob-only{display:inline-flex;gap:4px;align-items:center}.tcard{display:none}.step-title{font-size:21px}}
+.who{position:relative}
+button.avatar{border:0;cursor:pointer}
+.who-btn{display:flex;align-items:center;gap:8px;background:transparent;border:0;cursor:pointer;padding:0;color:var(--text)}
+.whomenu{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);z-index:40}
+.whomenu button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--text)}
+.whomenu button:hover{background:rgba(255,255,255,.05)}
+.whomenu .out{color:var(--red)}
+@media(max-width:700px){.whomenu.adm{left:0;right:auto}}
