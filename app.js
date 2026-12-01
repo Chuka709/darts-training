@@ -358,6 +358,18 @@ function drillRow(d){
 /* ================= Who / role ================= */
 const isAdmin=()=>DATA&&DATA.me.role==='admin';
 const initials=n=>String(n||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+/** Толгой хэсгийн нэр / аватар дээр дарахад гарах цэс. */
+function whoMenu(name){
+  return `<div class="whomenu hide ${isAdmin()?'adm':''}" id="whoMenu"><div class="muted" style="font-size:12px;padding:6px 10px 8px">${esc(name)}</div>
+    <button data-wm="set">⚙️ Тохиргоо</button><button data-wm="out" class="out">⎋ Гарах</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const m=$('#whoMenu');if(!m)return;
+  if(e.target.closest('[data-whomenu]')){m.classList.toggle('hide');return}
+  const it=e.target.closest('[data-wm]');
+  if(it){m.classList.add('hide');if(it.dataset.wm==='out')$('#logoutBtn').click();else show('set');return}
+  if(!e.target.closest('#whoMenu'))m.classList.add('hide');
+});
 function renderWho(){
   const adm=isAdmin();
   document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hide',!adm));
@@ -365,10 +377,10 @@ function renderWho(){
   $('.tab[data-v="team"]').classList.toggle('hide',!(adm||DATA.settings.teamVisible));
   if(adm){
     const opts=DATA.players.filter(p=>p.active||p.id===DATA.player.id).map(p=>`<option value="${p.id}" ${p.id===DATA.player.id?'selected':''}>${esc(p.name)}${p.id===DATA.me.playerId?' (би)':''}</option>`).join('');
-    $('#who').innerHTML=`<span class="avatar admin" title="Админ">А</span><select class="inp" id="viewSel" title="Тоглогч сонгох">${opts}</select>`;
+    $('#who').innerHTML=`<button class="avatar admin" data-whomenu title="Админ">А</button><select class="inp" id="viewSel" title="Тоглогч сонгох">${opts}</select>${whoMenu('Админ')}`;
     $('#viewSel').onchange=e=>switchPlayer(e.target.value);
   } else {
-    $('#who').innerHTML=`<span class="avatar">${esc(initials(DATA.player.name))}</span><b style="font-size:14px">${esc(DATA.player.name)}</b>`;
+    $('#who').innerHTML=`<button class="who-btn" data-whomenu><span class="avatar">${esc(initials(DATA.player.name))}</span><b style="font-size:14px">${esc(DATA.player.name)}</b><span class="muted">▾</span></button>${whoMenu(DATA.player.name)}`;
   }
 }
 async function switchPlayer(pid){
