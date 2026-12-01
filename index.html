@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f14">
+<title>Дартс · Бэлтгэлийн самбар</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎯%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="loader" id="loader"><div style="text-align:center"><div class="spin" style="margin:0 auto 14px"></div><div class="muted">Өгөгдөл ачаалж байна…</div></div></div>
+
+<div class="login hide" id="login"><div class="box">
+  <div class="logo"></div><h2>Бэлтгэлийн самбар</h2><p class="s">Дартс · 12 долоо хоногийн систем</p>
+  <div class="card">
+    <div class="seg" id="lSeg"><button class="on" data-k="player">Тоглогч</button><button data-k="admin">Админ</button></div>
+    <div class="field" id="lWho"><label>Нэр</label><select class="inp" id="lPlayer"></select></div>
+    <div class="field"><label id="lSecLbl">PIN</label><input type="password" class="inp pin" id="lSecret" inputmode="numeric" autocomplete="current-password"></div>
+    <button class="btn pri" style="width:100%" id="lBtn">Нэвтрэх</button>
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:14px 0 0">PIN-ээ мартсан бол админдаа хандана уу.</p>
+  </div></div></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"></div>
+      <div><h1>Бэлтгэлийн самбар</h1><p id="hdrSub">Дартс · 12 долоо хоногийн систем</p></div>
+    </div>
+    <div class="flex">
+      <span class="pill" id="weekPill"><span class="dot"></span><span id="weekTxt">—</span></span>
+      <div class="who" id="who"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Самбар</button>
+    <button class="tab" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Бэлтгэл</button>
+    <button class="tab" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Шинжилгээ</button>
+    <button class="tab" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Түүх</button>
+    <button class="tab" data-v="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/></svg>Заавар</button>
+    <button class="tab hide" data-v="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6-.2 4.8 1.4 5.5 4.4"/></svg>Баг</button>
+    <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Тохиргоо</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section id="v-dash">
+    <div id="banner"></div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>12 долоо хоногийн явц <small id="phaseNow"></small></h3>
+      <div class="phases" id="phases"></div>
+      <div class="phase-labels"><span>Үнэлгээ</span><span>Суурь</span><span>Хөгжүүлэлт</span><span>Тоглолт</span><span>Тест 3</span></div>
+    </div>
+    <div class="grid g4" id="kpis" style="margin-bottom:14px"></div>
+    <div class="grid g3">
+      <div class="card span2"><h3>501 дундаж vs тэмцээний дундаж <small>4 долоо хоногийн гулсах дундаж</small></h3><div class="chart-box"><canvas id="cMain"></canvas></div></div>
+      <div class="card"><h3>Бэлтгэлийн тогтмол байдал <small>сүүлийн 13 долоо хоног</small></h3><div class="heat" id="heat"></div>
+        <div class="flex between" style="margin-top:14px"><span class="muted" style="font-size:12.5px">Дараалсан өдөр</span><b class="mono" id="streak">0</b></div>
+        <div class="flex between" style="margin-top:6px"><span class="muted" style="font-size:12.5px">Энэ 7 хоногийн сесс</span><b class="mono" id="wkSessions">0</b></div>
+      </div>
+      <div class="card"><h3>Бэлтгэлийн бүтэц <small>өдрийн төрлөөр</small></h3><div class="chart-box sm"><canvas id="cMix"></canvas></div></div>
+      <div class="card span2"><h3>Сүүлийн бүртгэлүүд</h3><div id="recent"></div></div>
+    </div>
+  </section>
+
+  <!-- TRAINING SESSION -->
+  <section id="v-log" class="hide"><div id="trainHost"></div></section>
+
+  <!-- GUIDE -->
+  <section id="v-guide" class="hide"><div id="guideHost"></div></section>
+
+  <!-- ANALYSIS -->
+  <section id="v-ana" class="hide">
+    <div class="section-title">Дасгалын шинжилгээ</div>
+    <p class="section-sub">Дасгалаа сонгоод хандлага, тогтвортой байдал, суурь түвшинтэй харьцуулсан өөрчлөлтөө харна.</p>
+    <div class="chips" id="anaChips" style="margin-bottom:16px"></div>
+    <div class="stat-row" id="anaStats"></div>
+    <div id="anaSets"></div>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="card span2"><h3>Хандлага <small>сесс · 7 хоногийн дундаж · гулсах дундаж</small></h3><div class="chart-box"><canvas id="cDrill"></canvas></div></div>
+      <div class="card">
+        <h3>Ядаргаа ба гүйцэтгэл</h3>
+        <div id="corrFat"></div>
+        <h3 style="margin-top:22px">Төвлөрөл ба гүйцэтгэл</h3>
+        <div id="corrFoc"></div>
+        <p class="muted" style="font-size:12px;margin:16px 0 0">Бүх дасгалын үр дүнг дасгал тус бүрийн дундажтай харьцуулж хэвийн болгоод тооцсон хамаарал (r). 30-аас дээш бүртгэлтэй болсон үед найдвартай болно.</p>
+      </div>
+    </div>
+    <div class="card"><h3>Долоо хоногийн тойм <small>Google Sheet-ийн «Тойм» хуудастай ижил</small></h3><div class="tbl-wrap"><table id="weekTbl"></table></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="v-hist" class="hide">
+    <div class="section-title">Бүртгэлийн түүх</div>
+    <p class="section-sub">Шүүж хайх, засах, устгах.</p>
+    <div class="card">
+      <div class="row2" style="margin-bottom:6px">
+        <div class="field"><label>Дасгал</label><select class="inp" id="fDrill"></select></div>
+        <div class="field"><label>Долоо хоног</label><select class="inp" id="fWeek"></select></div>
+      </div>
+      <div id="histList"></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn ghost sm hide" id="moreBtn">Цааш үзэх</button></div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="v-team" class="hide">
+    <div class="section-title">Баг</div>
+    <p class="section-sub">Сүүлийн 28 хоногийн үзүүлэлтээр тоглогчдыг харьцуулна. Нэр дээр дарж тухайн тоглогчийн самбарыг нээнэ.</p>
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="card span2"><h3>Тэргүүлэгчдийн самбар <small>баганын нэр дээр дарж эрэмбэлнэ</small></h3><div class="tbl-wrap"><table id="teamTbl"></table></div><p class="muted" style="font-size:12px;margin:12px 0 0">* Өөрчлөлт: сүүлийн 28 хоногийн 501 дундажийг өмнөх 28 хоногийнхтой харьцуулсан зөрүү. Хувийн үзүүлэлтүүд 28 хоногийн дундаж.</p></div>
+      <div class="card"><h3>501 дундаж <small>28 хоног</small></h3><div class="chart-box"><canvas id="cTeam"></canvas></div></div>
+    </div>
+    <div class="card admin-only">
+      <h3>Тоглогчид <button class="btn pri sm" id="addPlayer">+ Тоглогч нэмэх</button></h3>
+      <div id="playerList"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="hide">
+    <div class="grid g2">
+      <div class="card">
+        <h3>Профайл <small id="profName"></small></h3>
+        <div class="field"><label>1-р долоо хоногийн эхлэх огноо</label><input type="date" class="inp" id="sStart"><span class="hint">Үүнээс өмнөх огноо 0-р долоо хоног (үнэлгээ) гэж тооцогдоно.</span></div>
+        <label class="muted" style="font-size:12.5px;font-weight:600">Суурь түвшин <span style="font-weight:500">· 0-р долоо хоногийн тестийн дүн. Хувийн дасгалыг хувиар бичнэ.</span></label>
+        <div id="baseEd" style="margin:6px 0 14px"></div>
+        <button class="btn pri" id="saveProf">Профайл хадгалах</button>
+      </div>
+      <div>
+        <div class="card player-only" style="margin-bottom:14px">
+          <h3>PIN солих</h3>
+          <div class="row2"><div class="field"><label>Одоогийн PIN</label><input type="password" inputmode="numeric" class="inp pin" id="pOld" maxlength="8"></div>
+            <div class="field"><label>Шинэ PIN</label><input type="password" inputmode="numeric" class="inp pin" id="pNew" maxlength="8"></div></div>
+          <button class="btn ghost" id="savePin">PIN солих</button>
+        </div>
+        <div class="card admin-only" style="margin-bottom:14px">
+          <h3>Ерөнхий тохиргоо <small>бүх тоглогчид</small></h3>
+          <div class="row2">
+            <div class="field"><label>Дарамтын зөрүүний босго (%)</label><input type="number" step="1" class="inp" id="sGap"></div>
+            <div class="field"><label>Ядаргааны доод босго (1–5)</label><input type="number" step="0.1" class="inp" id="sFat"></div>
+          </div>
+          <div class="flex between" style="margin-bottom:14px"><div><b style="font-size:14px">Тоглогчид багийн статистик харах</b><div class="muted" style="font-size:12.5px">Унтраасан үед тоглогч зөвхөн өөрийн өгөгдлийг харна.</div></div><label class="switch"><input type="checkbox" id="sTeam"><span></span></label></div>
+          <button class="btn pri" id="saveSet">Хадгалах</button>
+        </div>
+        <div class="card admin-only">
+          <h3>Дасгалын жагсаалт <small>бүх тоглогчид</small></h3>
+          <div class="drill-row muted" style="font-size:12px;font-weight:600"><span>Нэр</span><span>Төрөл</span><span></span></div>
+          <div id="drillEd"></div>
+          <div class="flex" style="margin-top:10px"><button class="btn ghost sm" id="addDrill">+ Дасгал нэмэх</button><button class="btn pri" id="saveDrills" style="margin-left:auto">Хадгалах</button></div>
+          <p class="muted" style="font-size:12px;margin:12px 0 0">Дасгалын нэрийг өөрчилбөл хуучин бүртгэлүүд шинэ нэртэйгээ холбогдохгүй гэдгийг анхаараарай.</p>
+        </div>
+      </div>
+      <div class="card span2">
+        <h3>Өгөгдөл ба гарах</h3>
+        <div class="flex"><a class="btn ghost sm admin-only" id="sheetLink" target="_blank" rel="noopener">Google Sheet нээх ↗</a><button class="btn ghost sm" id="csvBtn">CSV татах</button><button class="btn ghost sm" id="reloadBtn">Дахин ачаалах</button><button class="btn danger sm" id="logoutBtn" style="margin-left:auto">Гарах</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="modal"><div class="modal"><div class="flex between" style="margin-bottom:12px"><b style="font-size:17px" id="modalTitle">Бүртгэл засах</b><button class="btn ghost sm" id="mClose">✕</button></div><div id="modalHost"></div></div></div>
+<div class="modal-bg" id="pModal"><div class="modal"><div class="flex between" style="margin-bottom:14px"><b style="font-size:17px" id="pmTitle">Тоглогч</b><button class="btn ghost sm" data-close>✕</button></div>
+  <div class="field"><label>Нэр</label><input class="inp" id="pmName" maxlength="40"></div>
+  <div class="row2"><div class="field"><label>Эхлэх огноо</label><input type="date" class="inp" id="pmStart"></div>
+    <div class="field"><label id="pmPinLbl">PIN (4–8 оронтой)</label><input class="inp pin" id="pmPin" inputmode="numeric" maxlength="8" placeholder="••••"></div></div>
+  <div class="field"><label>Тэмдэглэл</label><input class="inp" id="pmNote" maxlength="200" placeholder="Жишээ нь: анхан шат, лигийн баг"></div>
+  <div class="flex between" id="pmActiveRow" style="margin-bottom:16px"><div><b style="font-size:14px">Идэвхтэй</b><div class="muted" style="font-size:12.5px">Идэвхгүй тоглогч нэвтэрч чадахгүй. Бүртгэл нь хадгалагдана.</div></div><label class="switch"><input type="checkbox" id="pmActive" checked><span></span></label></div>
+  <div class="flex"><button class="btn ghost" id="pmMine">Энэ бол миний профайл</button><button class="btn pri" style="flex:1" id="pmSave">Хадгалах</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="session.js"></script>
+<script src="guide.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
