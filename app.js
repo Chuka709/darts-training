@@ -131,7 +131,7 @@ function renderDash(){
   const icon={ok:'🎯',warn:'⚠️',bad:'🛑'}[ws.lvl]||'📋';
   const why={ok:'Үзүүлэлтүүд хэвийн байна.',warn:ws.rec.startsWith('C')?`Дарамтын зөрүү ${pctChg(ws.gap).replace('+','')} байна. Босго нь ${(DATA.settings.gapThreshold*100).toFixed(0)}%.`:'501-ийн гулсах дундаж 2 долоо хоног дараалан буурсан.',bad:`Ядаргааны дундаж ${ws.fat?ws.fat.toFixed(1):'—'} байна. Босго нь ${DATA.settings.fatigueThreshold}.`}[ws.lvl];
   $('#banner').innerHTML = ws.rec?`<div class="banner ${ws.lvl==='ok'?'':ws.lvl}"><div class="ic">${icon}</div><div><b>${esc(ws.rec)}</b><span>${ws.w}-р долоо хоногийн зөвлөмж · ${esc(why)}</span></div></div>`
-    :`<div class="banner"><div class="ic">📋</div><div><b>Бүртгэл алга байна</b><span>«Бүртгэх» хэсгээс эхний сессээ нэмээрэй.</span></div></div>`;
+    :`<div class="banner"><div class="ic">📋</div><div><b>Бүртгэл алга байна</b><span>Дээрх цэсний «Бэлтгэл» хэсгээс эхний бэлтгэлээ эхлүүлээрэй.</span></div><button class="btn pri sm" style="margin-left:auto" onclick="show('log')">▶ Бэлтгэл</button></div>`;
   // phases
   let ph='';for(let w=0;w<=12;w++){const t=/Тест|Үнэлгээ/.test(phaseOf(w));ph+=`<div class="ph ${t?'test':''} ${w<cw?'done':''} ${w===cw?'now':''}" title="${w}: ${esc(phaseOf(w))}"></div>`}
   $('#phases').innerHTML=ph; $('#phaseNow').textContent=`${cw}/12 · ${phaseOf(cw)||'Дууссан'}`;
