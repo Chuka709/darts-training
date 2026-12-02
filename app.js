@@ -461,6 +461,16 @@ document.addEventListener('click',async e=>{
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 ['#modal','#pModal'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.remove('on')}));
 $('#addDrill').onclick=()=>$('#drillEd').insertAdjacentHTML('beforeend',drillRow({name:'',type:'Оноо'}));
+/** 0-р долоо хоногийн (Тест өдрийн) бүртгэлээс суурь түвшнийг тооцож талбаруудыг бөглөнө. Хадгалах товчийг хэрэглэгч өөрөө дарна. */
+$('#baseFromTest').onclick=()=>{
+  const w0=DATA.entries.filter(e=>e.week===0&&e.m!=null);
+  const src=w0.some(e=>e.day==='Тест')?w0.filter(e=>e.day==='Тест'):w0;
+  if(!src.length){toast('0-р долоо хоногт бүртгэл алга. «Бэлтгэл» хэсэгт эхлэх огнооноос өмнөх өдрөөр «Тест» бэлтгэл бүртгэнэ үү.',true);return}
+  let n=0;
+  document.querySelectorAll('#baseEd .base-row').forEach(r=>{const v=avg(src.filter(e=>e.drill===r.dataset.n).map(e=>e.m));
+    if(v==null)return;const inp=r.querySelector('input');inp.value=r.dataset.t==='%'?+(v*100).toFixed(1):+v.toFixed(1);inp.style.borderColor='var(--green)';n++});
+  toast(n?`${n} дасгалын суурь бөглөгдлөө. Шалгаад «Профайл хадгалах» дарна уу.`:'Тестэд эдгээр дасгалын бүртгэл алга.',!n);
+};
 $('#saveProf').onclick=async()=>{
   const baselines={};document.querySelectorAll('#baseEd .base-row').forEach(r=>{const v=r.querySelector('input').value;if(v!=='')baselines[r.dataset.n]=r.dataset.t==='%'?+v/100:+v});
   try{await save(()=>api('saveProfile',VIEW,{startDate:$('#sStart').value,baselines}));toast('Профайл хадгалагдлаа ✓')}catch(err){toast(err.message,true)}
