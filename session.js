@@ -5,6 +5,7 @@
 
 let SES = null;               // идэвхтэй сесс
 let TRAIN_DAY = null;         // эхлүүлэх дэлгэц дээр сонгосон өдөр
+let TRAIN_DATE = null;        // бүртгэх огноо (өнгөрсөн өдрийн бэлтгэлийг бүртгэхэд)
 let TICK = null;              // цаг хэмжигчийн interval
 
 const DAY_LABEL = { A: 'A · Оноо', B: 'B · Давхар ба дуусгалт', C: 'C · Тоглолт ба дарамт', S: 'Тоглолтын өдөр', R: 'Амралт', 'Тест': 'Тест' };
@@ -192,16 +193,41 @@ function renderTrain() {
   renderStep(host);
 }
 
+/** Энэ долоо хоногт (Даваа → өнөөдөр) хуваарьт байсан ч хийгээгүй өдрийн төрлүүд. */
+function missedDays() {
+  const t = todayISO(), wd = new Date(dParse(t)).getUTCDay(), mon = addDays(t, -((wd + 6) % 7));
+  const need = {}, done = {};
+  for (let d = mon; d < t; d = addDays(d, 1)) { const k = WEEKPLAN[new Date(dParse(d)).getUTCDay()]; if (k !== 'R') (need[k] = need[k] || []).push(d); }
+  const ses = {}; DATA.entries.filter(e => e.date >= mon && e.date <= t).forEach(e => { ses[e.sessionId || e.date + e.day] = e.day; });
+  Object.values(ses).forEach(day => { const k = day === 'Тэмцээн' ? 'S' : day; done[k] = (done[k] || 0) + 1; });
+  const out = [];
+  Object.keys(need).forEach(k => need[k].slice(done[k] || 0).forEach(d => out.push({ day: k, date: d })));
+  return out.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
 function renderStart(host) {
-  const w = curWeek(), pk = phaseKey(phaseOf(w)) || 'Суурь';
+  const tISO = todayISO();
+  if (!TRAIN_DATE || TRAIN_DATE > tISO) TRAIN_DATE = tISO;
+  const past = TRAIN_DATE !== tISO;
+  const w = weekOf(TRAIN_DATE), pk = phaseKey(phaseOf(w)) || 'Суурь';
   const days = daysFor(pk);
   if (!TRAIN_DAY || !days.includes(TRAIN_DAY)) TRAIN_DAY = defaultDay(pk);
   const plan = planFor(pk, TRAIN_DAY);
   const mins = plan.reduce((s, r) => s + (r.minutes || 0), 0);
-  const today = DATA.entries.filter(e => e.date === todayISO());
+  const today = DATA.entries.filter(e => e.date === TRAIN_DATE);
+  const missed = past ? [] : missedDays().filter(m => days.includes(m.day));
+  const nd = niceDate(TRAIN_DATE);
   host.innerHTML = `<div class="grid g2">
     <div class="card">
-      <h3>Өнөөдрийн бэлтгэл <small>${w}-р долоо хоног · ${esc(phaseOf(w) || '')}</small></h3>
+      <h3>${past ? 'Өнгөрсөн өдрийн бэлтгэл' : 'Өнөөдрийн бэлтгэл'} <small>${w}-р долоо хоног · ${esc(phaseOf(w) || '')}</small></h3>
+      <div class="flex" style="margin-bottom:12px"><label class="muted" style="font-size:12.5px;font-weight:600">Огноо</label>
+        <input type="date" class="inp" id="trainDate" value="${TRAIN_DATE}" max="${tISO}" style="width:auto;padding:7px 10px">
+        ${past ? `<button class="btn ghost sm" id="toToday">Өнөөдөр</button>` : ''}</div>
+      ${past ? `<div class="callout">${nd.d} ${nd.m}-д хийсэн бэлтгэлээ бүртгэж байна. Хадгалахад тэр өдрийн огноогоор бичигдэнэ.</div>` : ''}
+      ${missed.length ? `<div class="callout" style="background:rgba(106,168,255,.08);border-color:rgba(106,168,255,.3);color:#bcd6ff">
+        <b>Энэ долоо хоногт алгассан бэлтгэл</b><div class="chips" id="missChips" style="margin-top:8px">${missed.map(m => { const x = niceDate(m.date);
+          return `<button class="chip" data-miss="${m.day}">Нөхөх: ${esc(DAY_LABEL[m.day] || m.day)} <span class="muted">(${x.wd})</span></button>`; }).join('')}</div>
+        <div style="font-size:12px;margin-top:6px;opacity:.8">Сонгоход тухайн өдрийн хуваарь ачаалагдана. Өнөөдрийн огноогоор бүртгэгдэнэ.</div></div>` : ''}
       <div class="chips" id="dayChips" style="margin-bottom:14px">${days.map(d => `<button class="chip ${d === TRAIN_DAY ? 'on' : ''}" data-day="${d}">${esc(DAY_LABEL[d] || d)}</button>`).join('')}</div>
       ${plan.length ? `<ol class="plan">${plan.map(r => `<li><div><b>${esc(r.item)}</b>${r.param ? ` <span class="muted">× ${r.param}</span>` : ''}${r.note ? `<div class="muted" style="font-size:12.5px">${esc(r.note)}</div>` : ''}</div>${r.minutes ? `<span class="tag">${r.minutes} мин</span>` : ''}</li>`).join('')}</ol>
         <div class="flex between" style="margin:14px 0 4px"><span class="muted">${plan.length} алхам${mins ? ` · ~${mins} мин` : ''}</span></div>`
@@ -209,9 +235,12 @@ function renderStart(host) {
       <button class="btn pri" style="width:100%;margin-top:10px" id="startSes">▶ Бэлтгэл эхлүүлэх</button>
       <div class="flex" style="margin-top:10px"><button class="btn ghost sm" id="freeSes" style="flex:1">Чөлөөт бэлтгэл</button><button class="btn ghost sm" id="quickAdd" style="flex:1">Нэг дасгал бүртгэх</button></div>
     </div>
-    <div class="card"><h3>Өнөөдөр бүртгэсэн</h3>${today.length ? today.map(e => entryHTML(e, false)).join('') : '<div class="empty" style="padding:18px">Өнөөдөр бүртгэл алга.</div>'}</div>
+    <div class="card"><h3>${past ? `${nd.d} ${nd.m}-д бүртгэсэн` : 'Өнөөдөр бүртгэсэн'}</h3>${today.length ? today.map(e => entryHTML(e, false)).join('') : `<div class="empty" style="padding:18px">${past ? 'Тэр өдөр' : 'Өнөөдөр'} бүртгэл алга.</div>`}</div>
   </div>`;
   $('#dayChips').onclick = e => { const b = e.target.closest('[data-day]'); if (b) { TRAIN_DAY = b.dataset.day; renderTrain(); } };
+  $('#trainDate').onchange = e => { TRAIN_DATE = e.target.value || tISO; TRAIN_DAY = null; renderTrain(); };
+  if (past) $('#toToday').onclick = () => { TRAIN_DATE = tISO; TRAIN_DAY = null; renderTrain(); };
+  if (missed.length) $('#missChips').onclick = e => { const b = e.target.closest('[data-miss]'); if (b) { TRAIN_DAY = b.dataset.miss; renderTrain(); } };
   $('#startSes').onclick = () => startSession(pk, TRAIN_DAY, plan);
   $('#freeSes').onclick = () => startSession(pk, TRAIN_DAY, []);
   $('#quickAdd').onclick = openQuick;
@@ -220,7 +249,7 @@ function renderStart(host) {
 function startSession(pk, day, plan) {
   SES = {
     id: 'S' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    playerId: VIEW, date: todayISO(), day, phase: pk, startedAt: Date.now(), idx: 0,
+    playerId: VIEW, date: TRAIN_DATE || todayISO(), day, phase: pk, startedAt: Date.now(), idx: 0,
     fatigue: null, focus: null, note: '',
     steps: plan.map(r => newStep(r.item, r.minutes, r.param, r.note)),
   };
@@ -237,7 +266,7 @@ function renderStep(host) {
   const left = timerLeft(st);
   host.innerHTML = `
   <div class="ses-top card">
-    <div class="flex between"><div><b>${esc(DAY_LABEL[SES.day] || SES.day)}</b> <span class="muted">· ${esc(SES.phase)}</span></div><span class="mono muted" id="sesClock">${mmss((Date.now() - SES.startedAt) / 1000)}</span></div>
+    <div class="flex between"><div><b>${esc(DAY_LABEL[SES.day] || SES.day)}</b> <span class="muted">· ${esc(SES.phase)}${SES.date !== todayISO() ? ' · ' + SES.date : ''}</span></div><span class="mono muted" id="sesClock">${mmss((Date.now() - SES.startedAt) / 1000)}</span></div>
     <div class="steps">${SES.steps.map((s, i) => `<button class="stp ${i === SES.idx ? 'cur' : ''} ${compute(s) ? 'done' : ''} ${s.skipped ? 'skip' : ''}" data-go="${i}" title="${esc(s.item)}">${i + 1}</button>`).join('')}<button class="stp fin" data-go="${SES.steps.length}" title="Дуусгах">✓</button></div>
   </div>
   <div class="grid g3">
@@ -335,7 +364,7 @@ function renderFinish(host) {
     const list = toSave.map(({ s, r }) => ({ date: SES.date, day: DAY_SAVE[SES.day] ?? '', drill: s.item, attempts: r.attempts, result: r.result,
       fatigue: SES.fatigue, focus: SES.focus, note: [s.stepNote, SES.note].filter(Boolean).join(' · '), sessionId: SES.id, sets: r.sets }));
     $('#saveSes').disabled = true;
-    try { await save(() => api('addEntries', VIEW, list)); SES = null; sesSave(); renderTrain(); toast(`Бэлтгэл хадгалагдлаа ✓ ${list.length} дасгал`); show('dash'); }
+    try { await save(() => api('addEntries', VIEW, list)); SES = null; TRAIN_DATE = null; sesSave(); renderTrain(); toast(`Бэлтгэл хадгалагдлаа ✓ ${list.length} дасгал`); show('dash'); }
     catch (err) { toast(err.message, true); $('#saveSes').disabled = false; }
   };
 }
